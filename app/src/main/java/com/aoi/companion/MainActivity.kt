@@ -106,7 +106,8 @@ class MainActivity : AppCompatActivity() {
         val json = JSONObject().put("system_instruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", prompt))))
             .put("contents", JSONArray().put(JSONObject().put("role", "user").put("parts", JSONArray().put(JSONObject().put("text", msg)))))
 
-        val url = "https://generativelanguage." + "https://googleapis.com"
+        val domain = "generativelanguage." + "googleapis.com"
+        val url = "https://$domain/v1beta/models/gemini-3.5-flash-lite:generateContent?key=$key"
         val req = Request.Builder().url(url).post(json.toString().toRequestBody("application/json".toMediaType())).build()
 
         client.newCall(req).enqueue(object : Callback {
@@ -126,8 +127,9 @@ class MainActivity : AppCompatActivity() {
         })
     }
 
-    private fun speakLeda(key: String, text: String) {
-        val url = "https://generativelanguage." + "https://googleapis.com"
+        private fun speakLeda(key: String, text: String) {
+        val domain = "generativelanguage." + "googleapis.com"
+        val url = "https://$domain/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=$key
         val body = JSONObject().put("contents", JSONArray().put(JSONObject().put("parts", JSONArray().put(JSONObject().put("text", "Cute soft Hinglish girl voice: $text")))))
             .put("generationConfig", JSONObject().put("responseModalities", JSONArray().put("AUDIO")).put("speechConfig", JSONObject().put("voiceConfig", JSONObject().put("prebuiltVoiceConfig", JSONObject().put("voiceName", "Leda")))))
 

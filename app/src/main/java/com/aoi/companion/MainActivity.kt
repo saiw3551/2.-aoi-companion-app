@@ -92,20 +92,27 @@ class MainActivity : AppCompatActivity() {
 
     private fun askAoi(key: String, msg: String, onDone: () -> Unit) {
         val prompt = "You are Aoi, a cute shy Hinglish desk companion (shy with others, warm & playful with user only). Max 2 short sentences. Start with [SHY], [HAPPY], [BLUSH], or [POUT]."
-        val json = JSONObject().put("system_instruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", prompt))))
-            .put("contents", JSONArray().put(JSONObject().put("parts", JSONArray().put(JSONObject().put("text", msg)))))
+        val json = JSONObject()
+            .put("system_instruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", prompt))))
+            .put("contents", JSONArray().put(JSONObject().put("role", "user").put("parts", JSONArray().put(JSONObject().put("text", msg)))))
 
         val url = "https://googleapis.com" + "/v1beta/models/gemini-2.5-flash:generateContent?key=$key"
         val req = Request.Builder().url(url).post(json.toString().toRequestBody("application/json".toMediaType())).build()
 
         client.newCall(req).enqueue(object : Callback {
             override fun onFailure(call: Call, e: IOException) {
-                runOnUiThread { chatLog.append("Aoi [SHY]: Network error...\n\n") }
+                runOnUiThread { chatLog.append("Aoi [SHY]: Net error: ${e.message}\n\n") }
             }
             override fun onResponse(call: Call, res: Response) {
-                val str = res.body?.string() ?: return
+                val str = res.body?.string() ?: ""
                 try {
-                    val txt = JSONObject(str).getJSONArray("candidates").getJSONObject(0)
+                    val obj = JSONObject(str)
+                    if (obj.has("error")) {
+                        val errMsg = obj.getJSONObject("error").getString("message")
+                        runOnUiThread { chatLog.append("API Error: $errMsg\n\n") }
+                        return
+                    }
+                    val txt = obj.getJSONArray("candidates").getJSONObject(0)
                         .getJSONObject("content").getJSONArray("parts").getJSONObject(0).getString("text").trim()
                     val m = Regex("^\\[(.*?)\\]\\s*(.*)$", RegexOption.DOT_MATCHES_ALL).find(txt)
                     val emo = m?.groupValues?.get(1) ?: "SHY"
@@ -118,7 +125,7 @@ class MainActivity : AppCompatActivity() {
                         tts.speak(rep, TextToSpeech.QUEUE_FLUSH, null, null)
                     }
                 } catch (e: Exception) {
-                    runOnUiThread { chatLog.append("Aoi [SHY]: Samajh nahi aaya...\n\n") }
+                    runOnUiThread { chatLog.append("Error: ${e.message} | Raw: ${str.take(120)}\n\n") }
                 }
             }
         })

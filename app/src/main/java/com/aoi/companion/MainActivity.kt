@@ -97,7 +97,7 @@ class MainActivity : AppCompatActivity() {
             .put("contents", JSONArray().put(JSONObject().put("role", "user").put("parts", JSONArray().put(JSONObject().put("text", msg)))))
 
         val domain = "generativelanguage." + "googleapis.com"
-        val url = "https://$domain/v1beta/models/gemini-2.5-flash:generateContent?key=$key"
+        val url = "https://$domain/v1beta/models/gemini-3.5-flash-lite:generateContent?key=$key"
         val req = Request.Builder().url(url).post(json.toString().toRequestBody("application/json".toMediaType())).build()
 
         client.newCall(req).enqueue(object : Callback {

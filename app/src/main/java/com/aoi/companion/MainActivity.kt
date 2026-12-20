@@ -129,7 +129,7 @@ class MainActivity : AppCompatActivity() {
 
         private fun speakLeda(key: String, text: String) {
         val domain = "generativelanguage." + "googleapis.com"
-        val url = "https://$domain/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=$key
+        val url = "https://$domain/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=$key"
         val body = JSONObject().put("contents", JSONArray().put(JSONObject().put("parts", JSONArray().put(JSONObject().put("text", "Cute soft Hinglish girl voice: $text")))))
             .put("generationConfig", JSONObject().put("responseModalities", JSONArray().put("AUDIO")).put("speechConfig", JSONObject().put("voiceConfig", JSONObject().put("prebuiltVoiceConfig", JSONObject().put("voiceName", "Leda")))))
 

@@ -62,8 +62,8 @@ class MainActivity : AppCompatActivity() {
         }
         val topBar = LinearLayout(this).apply {
             gravity = Gravity.CENTER_VERTICAL
-            addView(wokwiBtn); addView(Space(this).apply { minimumWidth = 14 })
-            addView(realBtn); addView(Space(this).apply { minimumWidth = 14 }); addView(srvBtn)
+            addView(wokwiBtn); addView(Space(this@MainActivity).apply { minimumWidth = 14 })
+            addView(realBtn); addView(Space(this@MainActivity).apply { minimumWidth = 14 }); addView(srvBtn)
         }
 
         statusText = TextView(this).apply { setTextColor(Color.parseColor("#9E9EA7")); textSize = 12f; setPadding(4, 14, 4, 10) }
@@ -87,7 +87,7 @@ class MainActivity : AppCompatActivity() {
         }
         val bottomBar = LinearLayout(this).apply {
             gravity = Gravity.CENTER_VERTICAL
-            addView(msgInput); addView(Space(this).apply { minimumWidth = 14 }); addView(sendBtn)
+            addView(msgInput); addView(Space(this@MainActivity).apply { minimumWidth = 14 }); addView(sendBtn)
         }
 
         fun setMode(m: String) {

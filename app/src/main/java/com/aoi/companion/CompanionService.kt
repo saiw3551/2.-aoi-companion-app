@@ -19,7 +19,7 @@ class CompanionService : Service() {
     private var lastPushedState = ""
 
     companion object {
-        var currentEmotion = "SHY"
+        var currentEmotion = "IDLE"
         var currentReply = "H-hello... tum aa gaye?"
         var currentMode = "WOKWI"
     }

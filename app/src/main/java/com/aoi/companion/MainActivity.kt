@@ -114,7 +114,7 @@ class MainActivity : AppCompatActivity() {
 
         root.apply { addView(topBar); addView(statusText); addView(apiInput); addView(scroll); addView(bottomBar) }
         setContentView(root)
-        addBubble("H-hello... tum aa gaye? (SHY)", false)
+        addBubble("H-hello... tum aa gaye? (IDLE)", false)
 
         tts = TextToSpeech(this) { if (it == TextToSpeech.SUCCESS) { tts.language = Locale("hi", "IN"); tts.setPitch(1.35f) } }
 
@@ -143,7 +143,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun askAoi(key: String, msg: String, onDone: () -> Unit) {
-        val prompt = "You are Aoi, a cute Hinglish desk companion. Max 2 short sentences, no emojis. Start with [HAPPY] (good news/treats), [POUT] (teasing/leaving), [BLUSH] (compliments/flirt), or [SHY] (greetings/strangers). Vary emotions!"
+        val prompt = "You are Aoi, a cute Hinglish desk companion. Max 2 short sentences, no emojis. Start EVERY reply with one tag: [IDLE] (normal casual talk/greetings/info), [SHY] (strangers/nervous/hesitant e-etto moments), [HAPPY] (good news/jokes/treats), [BLUSH] (compliments/sweet talk), or [POUT] (teasing/ignoring). Vary emotions naturally!"
         val json = JSONObject().put("system_instruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", prompt))))
             .put("contents", JSONArray().put(JSONObject().put("role", "user").put("parts", JSONArray().put(JSONObject().put("text", msg)))))
 
@@ -157,7 +157,7 @@ class MainActivity : AppCompatActivity() {
                 try {
                     val txt = JSONObject(res.body?.string() ?: "").getJSONArray("candidates").getJSONObject(0).getJSONObject("content").getJSONArray("parts").getJSONObject(0).getString("text").trim()
                     val m = Regex("^\\[(.*?)\\]\\s*(.*)$", RegexOption.DOT_MATCHES_ALL).find(txt)
-                    val emo = m?.groupValues?.get(1)?.uppercase() ?: "SHY"
+                    val emo = m?.groupValues?.get(1)?.uppercase() ?: "IDLE"
                     val rep = m?.groupValues?.get(2) ?: txt
                     CompanionService.currentEmotion = emo; CompanionService.currentReply = rep
                     runOnUiThread { onDone(); addBubble("$rep  [$emo]", false) }

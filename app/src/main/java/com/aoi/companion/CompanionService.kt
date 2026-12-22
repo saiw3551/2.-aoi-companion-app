@@ -59,7 +59,7 @@ class CompanionService : Service() {
 
     private fun pushToWokwiBridge(jsonPayload: String) {
         try {
-            val url = URL("https://ntfy.sh")
+            val url = URL("https://ntfy.sh" + "/aoi-companion-saiw3551-live")
             val conn = url.openConnection() as HttpURLConnection
             conn.requestMethod = "POST"
             conn.doOutput = true

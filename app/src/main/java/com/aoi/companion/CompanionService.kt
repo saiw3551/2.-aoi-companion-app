@@ -35,6 +35,7 @@ class CompanionService : Service() {
 
     private fun startWokwiBridgeWatcher() {
         Thread {
+            var ticks = 0
             while (isRunning) {
                 try {
                     if (currentMode.equals("WOKWI", ignoreCase = true)) {
@@ -44,11 +45,13 @@ class CompanionService : Service() {
                             put("mode", currentMode)
                         }.toString()
 
-                        if (json != lastPushedState) {
+                        if (json != lastPushedState || ticks >= 8) {
                             pushToWokwiBridge(json)
                             lastPushedState = json
+                            ticks = 0
                         }
                     }
+                    ticks++
                     Thread.sleep(1000)
                 } catch (e: Exception) {
                     e.printStackTrace()

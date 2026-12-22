@@ -9,10 +9,14 @@ import android.os.Build
 import android.os.IBinder
 import fi.iki.elonen.NanoHTTPD
 import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
 
 class CompanionService : Service() {
 
     private var server: AoiServer? = null
+    private var isRunning = false
+    private var lastPushedState = ""
 
     companion object {
         var currentEmotion = "SHY"
@@ -25,6 +29,50 @@ class CompanionService : Service() {
         startForegroundNotification()
         server = AoiServer(8080)
         server?.start()
+        isRunning = true
+        startWokwiBridgeWatcher()
+    }
+
+    private fun startWokwiBridgeWatcher() {
+        Thread {
+            while (isRunning) {
+                try {
+                    if (currentMode.equals("WOKWI", ignoreCase = true)) {
+                        val json = JSONObject().apply {
+                            put("emotion", currentEmotion)
+                            put("reply", currentReply)
+                            put("mode", currentMode)
+                        }.toString()
+
+                        if (json != lastPushedState) {
+                            pushToWokwiBridge(json)
+                            lastPushedState = json
+                        }
+                    }
+                    Thread.sleep(1000)
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                }
+            }
+        }.start()
+    }
+
+    private fun pushToWokwiBridge(jsonPayload: String) {
+        try {
+            val url = URL("https://ntfy.sh")
+            val conn = url.openConnection() as HttpURLConnection
+            conn.requestMethod = "POST"
+            conn.doOutput = true
+            conn.connectTimeout = 5000
+            conn.readTimeout = 5000
+            conn.outputStream.use { os ->
+                os.write(jsonPayload.toByteArray(Charsets.UTF_8))
+            }
+            conn.responseCode
+            conn.disconnect()
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
     }
 
     private fun startForegroundNotification() {
@@ -37,6 +85,7 @@ class CompanionService : Service() {
             )
             getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
         }
+
         val notification = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             Notification.Builder(this, channelId)
                 .setContentTitle("Aoi Companion Active")
@@ -44,8 +93,10 @@ class CompanionService : Service() {
                 .setSmallIcon(android.R.drawable.ic_dialog_info)
                 .build()
         } else {
+            @Suppress("DEPRECATION")
             Notification.Builder(this)
                 .setContentTitle("Aoi Companion Active")
+                .setContentText("Server running on Port 8080")
                 .setSmallIcon(android.R.drawable.ic_dialog_info)
                 .build()
         }
@@ -66,6 +117,7 @@ class CompanionService : Service() {
     }
 
     override fun onDestroy() {
+        isRunning = false
         server?.stop()
         super.onDestroy()
     }

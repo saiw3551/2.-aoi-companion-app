@@ -4,11 +4,6 @@ A cute, expressive **Hinglish AI Desk Companion** Android app built with Kotlin,
 
 ---
 
-## 📥 Download Latest App
-👉 **[Download Aoi-Companion.apk (Latest Release)](https://github.com)**
-
----
-
 ## ✨ Features
 - **Leda Hinglish Voice:** Natural, soft, expressive Hinglish voice powered by Gemini Native Audio.
 - **Live Emotion Sync:** Automatically updates ESP32 OLED eyes (`SHY`, `BLUSH`, `HAPPY`, `POUT`) over Wi-Fi/Hotspot on Port `8080`.

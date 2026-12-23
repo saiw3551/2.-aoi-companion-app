@@ -35,17 +35,18 @@ class CompanionService : Service() {
 
     private fun startWokwiBridgeWatcher() {
         Thread {
-            var ticks = 0
+            var ticks = 3
             while (isRunning) {
                 try {
                     if (currentMode.equals("WOKWI", ignoreCase = true)) {
                         val json = JSONObject().apply {
+                            put("status", "ONLINE")
                             put("emotion", currentEmotion)
                             put("reply", currentReply)
                             put("mode", currentMode)
                         }.toString()
 
-                        if (json != lastPushedState || ticks >= 8) {
+                        if (json != lastPushedState || ticks >= 3) {
                             pushToWokwiBridge(json)
                             lastPushedState = json
                             ticks = 0
@@ -66,8 +67,8 @@ class CompanionService : Service() {
             val conn = url.openConnection() as HttpURLConnection
             conn.requestMethod = "POST"
             conn.doOutput = true
-            conn.connectTimeout = 5000
-            conn.readTimeout = 5000
+            conn.connectTimeout = 3000
+            conn.readTimeout = 3000
             conn.outputStream.use { os ->
                 os.write(jsonPayload.toByteArray(Charsets.UTF_8))
             }
@@ -109,6 +110,7 @@ class CompanionService : Service() {
     inner class AoiServer(port: Int) : NanoHTTPD(port) {
         override fun serve(session: IHTTPSession): Response {
             val json = JSONObject().apply {
+                put("status", "ONLINE")
                 put("emotion", currentEmotion)
                 put("reply", currentReply)
                 put("mode", currentMode)
@@ -121,6 +123,9 @@ class CompanionService : Service() {
 
     override fun onDestroy() {
         isRunning = false
+        if (currentMode.equals("WOKWI", ignoreCase = true)) {
+            Thread { pushToWokwiBridge("""{"status":"OFFLINE"}""") }.start()
+        }
         server?.stop()
         super.onDestroy()
     }
